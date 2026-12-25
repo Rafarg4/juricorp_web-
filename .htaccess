@@ -1,0 +1,41 @@
+# ==========================================================================
+# Hosting compartido: el proyecto está clonado directamente en public_html.
+# Laravel solo debe publicar la carpeta public/. Este archivo:
+#   1. bloquea el código, la configuración y los archivos ocultos (.env, .git...);
+#   2. envía todas las visitas a public/ sin que "/public" aparezca en la dirección.
+# ==========================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Validación del certificado SSL (AutoSSL de cPanel): se deja pasar tal cual.
+    RewriteRule ^\.well-known/ - [L]
+
+    # Siempre https://juricorpvillanueva.com (sin www y con candado).
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://juricorpvillanueva.com%{REQUEST_URI} [R=301,L,NE]
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteRule ^ https://juricorpvillanueva.com%{REQUEST_URI} [R=301,L,NE]
+
+    # Archivos ocultos (.env, .git, .htaccess...) → prohibido.
+    RewriteRule (^|/)\. - [F,L]
+
+    # Código y archivos del proyecto → prohibido.
+    RewriteRule ^(app|bootstrap|config|database|lang|resources|routes|storage|tests|vendor|node_modules)(/|$) - [F,L,NC]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.js|[A-Za-z_-]+\.md)$ - [F,L,NC]
+
+    # Quien escriba /public/... vuelve a la dirección limpia.
+    RewriteCond %{THE_REQUEST} \s/+public(/\S*)?\s [NC]
+    RewriteRule ^public/?(.*)$ /$1 [R=301,L]
+
+    # Todo lo demás lo atiende public/ (allí está el .htaccess propio de Laravel).
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Si el hosting no tuviera mod_rewrite, al menos no se sirve nada del proyecto.
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

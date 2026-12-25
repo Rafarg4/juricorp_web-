@@ -5,6 +5,13 @@
 
     RewriteEngine On
 
+    # Hosting con el proyecto en public_html: quien escriba /public/... vuelve a la dirección limpia.
+    RewriteCond %{THE_REQUEST} \s/+public(/\S*)?\s [NC]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L,NE]
+
+    # Archivos ocultos (.htaccess, etc.) nunca se sirven.
+    RewriteRule (^|/)\. - [F,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
