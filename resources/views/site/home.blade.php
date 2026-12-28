@@ -26,11 +26,15 @@
                         <a href="{{ content('portada.boton2_enlace', '#areas') }}" class="btn btn-outline btn-lg" {{ editable_link('portada.boton2_enlace') }}><span {{ editable('portada.boton2_texto') }}>{{ content('portada.boton2_texto') }}</span></a>
                     @endif
                 </div>
-                <ul class="hero-trust reveal">
-                    <li><x-admin.icon name="shield-check" :size="18" /> Confidencialidad</li>
-                    <li><x-admin.icon name="scale" :size="18" /> Ética profesional</li>
-                    <li><x-admin.icon name="clock" :size="18" /> Atención personalizada</li>
-                </ul>
+                @php $garantias = array_slice(content_lines('portada.garantias', "Confidencialidad\nÉtica profesional\nAtención personalizada"), 0, 6); $iconosGarantia = ['shield-check', 'scale', 'clock', 'award', 'heart', 'users']; @endphp
+                @if ($garantias || edit_mode())
+                    <ul class="hero-trust reveal" {{ editable('portada.garantias', modal: true) }}>
+                        @foreach ($garantias as $garantia)
+                            <li><x-admin.icon :name="$iconosGarantia[$loop->index]" :size="18" /> {{ $garantia }}</li>
+                        @endforeach
+                        @if (! $garantias)<li>+ Agregar garantías</li>@endif
+                    </ul>
+                @endif
             </div>
 
             <div class="hero-media reveal">
@@ -83,24 +87,24 @@
                 <span class="eyebrow" {{ editable('inicio.nosotros_etiqueta') }}>{{ content('inicio.nosotros_etiqueta') }}</span>
                 <h2 {{ editable('nosotros.titulo') }}>{{ content('nosotros.titulo') }}</h2>
                 <div class="prose" {{ editable('nosotros.texto', modal: true) }}>{{ content_md('nosotros.texto') }}</div>
-                <a href="{{ route('nosotros') }}" class="btn btn-primary">Conozca al equipo <x-admin.icon name="arrow-right" :size="18" /></a>
+                <a href="{{ route('nosotros') }}" class="btn btn-primary">{{ texto('inicio.nosotros_boton', 'Conozca al equipo') }} <x-admin.icon name="arrow-right" :size="18" /></a>
             </div>
         </div>
 
         <div class="container mvv-grid">
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="target" :size="26" /></span>
-                <h3>Misión</h3>
+                <h3>{{ texto('nosotros.mision_titulo', 'Misión') }}</h3>
                 <p {{ editable('nosotros.mision') }}>{{ content('nosotros.mision') }}</p>
             </article>
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="eye" :size="26" /></span>
-                <h3>Visión</h3>
+                <h3>{{ texto('nosotros.vision_titulo', 'Visión') }}</h3>
                 <p {{ editable('nosotros.vision') }}>{{ content('nosotros.vision') }}</p>
             </article>
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="award" :size="26" /></span>
-                <h3>Valores</h3>
+                <h3>{{ texto('nosotros.valores_titulo', 'Valores') }}</h3>
                 <ul class="tag-list" {{ editable('nosotros.valores', modal: true) }}>
                     @foreach ($values as $value)
                         <li>{{ $value }}</li>
@@ -135,7 +139,7 @@
                         <span class="eyebrow" {{ editable('inicio.blog_etiqueta') }}>{{ content('inicio.blog_etiqueta') }}</span>
                         <h2 {{ editable('inicio.blog_titulo') }}>{{ content('inicio.blog_titulo') }}</h2>
                     </div>
-                    <a href="{{ route('blog.index') }}" class="link-arrow">Ver todo el blog <x-admin.icon name="arrow-right" :size="15" /></a>
+                    <a href="{{ route('blog.index') }}" class="link-arrow">{{ texto('inicio.blog_enlace', 'Ver todo el blog') }} <x-admin.icon name="arrow-right" :size="15" /></a>
                 </header>
                 <div class="post-grid post-grid-3">
                     @foreach ($posts as $post)

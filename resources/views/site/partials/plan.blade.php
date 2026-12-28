@@ -21,14 +21,14 @@
     </ul>
     @if ($detail || edit_mode() && ($showDetail ?? false))
         <details class="plan-detail">
-            <summary>Ver cobertura completa <x-admin.icon name="chevron-down" :size="16" /></summary>
+            <summary>{{ texto('textos.plan_cobertura', 'Ver cobertura completa') }} <x-admin.icon name="chevron-down" :size="16" /></summary>
             <div class="prose prose-sm" {{ editable("{$plan}_detalle", modal: true) }}>{{ content_md("{$plan}_detalle") }}</div>
         </details>
     @endif
     <div class="plan-actions">
         @isset($link)
-            <a href="{{ $link }}" class="btn btn-outline btn-block">Ver detalles <x-admin.icon name="arrow-right" :size="16" /></a>
+            <a href="{{ $link }}" class="btn btn-outline btn-block">{{ texto('textos.plan_detalles', 'Ver detalles') }} <x-admin.icon name="arrow-right" :size="16" /></a>
         @endisset
-        <a href="#contacto" class="btn btn-primary btn-block">Quiero este plan</a>
+        <a href="#contacto" class="btn btn-primary btn-block">{{ texto('textos.plan_boton', 'Quiero este plan') }}</a>
     </div>
 </article>

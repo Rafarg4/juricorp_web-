@@ -18,10 +18,10 @@
             @if ($posts->isEmpty())
                 <div class="blog-empty reveal">
                     <span class="doc-icon"><x-admin.icon name="file-text" :size="30" /></span>
-                    <h2>Todavía no hay publicaciones</h2>
+                    <h2>{{ texto('textos.blog_vacio_titulo', 'Todavía no hay publicaciones') }}</h2>
                     <p {{ editable('blog.vacio_texto') }}>{{ content('blog.vacio_texto') }}</p>
                     @if (content('general.facebook'))
-                        <a href="{{ content('general.facebook') }}" target="_blank" rel="noopener" class="btn btn-primary"><x-admin.icon name="facebook" :size="18" /> Síganos en Facebook</a>
+                        <a href="{{ content('general.facebook') }}" target="_blank" rel="noopener" class="btn btn-primary"><x-admin.icon name="facebook" :size="18" /> {{ texto('textos.facebook_boton', 'Síganos en Facebook') }}</a>
                     @endif
                 </div>
             @else

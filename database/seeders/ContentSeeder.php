@@ -9,7 +9,8 @@ use Illuminate\Database\Seeder;
  * Campos editables del sitio de Juricorp Villanueva.
  *
  * Es seguro volver a ejecutarlo: actualiza la estructura (sección, etiqueta, tipo, ayuda, orden)
- * pero NUNCA pisa un valor que ya tenga contenido (lo editado desde el panel se respeta).
+ * pero NUNCA cambia el valor de un campo que ya existe, ni siquiera si está vacío (lo editado
+ * desde el panel se respeta). Solo los campos nuevos reciben su valor inicial.
  *
  * Los textos largos vienen de la web anterior (database/seeders/data/juricorp.json).
  * Los archivos que empiezan con "/" viven en public/img y son los valores por defecto.
@@ -176,6 +177,127 @@ class ContentSeeder extends Seeder
             // ── Pie de página ────────────────────────────────────────
             ['pie', 'pie.suscripcion_titulo', 'Suscripción: título', 'text', 'Novedades jurídicas', null],
             ['pie', 'pie.suscripcion_texto', 'Suscripción: texto', 'text', 'Reciba nuestras novedades en su correo.', null],
+
+            // ══════════ TEXTOS QUE ANTES ESTABAN FIJOS EN EL CÓDIGO ══════════
+            // Valor por defecto = el texto que ya se veía, así nada cambia hasta que se edite.
+            // En los textos cortos, si se dejan vacíos vuelve el texto por defecto.
+
+            // ── Menú ──
+            ['menu', 'menu.inicio', 'Inicio', 'text', 'Inicio', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.nosotros', 'Nosotros', 'text', 'Nosotros', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.areas', 'Áreas (desplegable)', 'text', 'Áreas', 'Las opciones salen de «Áreas de práctica». Vacío: no se muestra.'],
+            ['menu', 'menu.servicios', 'Servicios (desplegable)', 'text', 'Servicios', 'Vacío: no se muestra.'],
+            ['menu', 'menu.prepago', 'Servicios: prepago', 'text', 'Servicio jurídico prepago', 'Vacío: no se muestra.'],
+            ['menu', 'menu.medicos', 'Servicios: médicos', 'text', 'Médicos y odontólogos', 'Vacío: no se muestra.'],
+            ['menu', 'menu.blog', 'Blog', 'text', 'Blog', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.articulos', 'Artículos', 'text', 'Artículos', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.residencia', 'Residencia legal y fiscal', 'text', 'Residencia Legal y Fiscal', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.olivos', 'Los Olivos: texto', 'text', 'Los Olivos', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.olivos_enlace', 'Los Olivos: enlace', 'url', 'https://ruvicha-desarrollo-inmobiliario.com/', null],
+            ['menu', 'menu.clientes', 'Área de clientes (desplegable)', 'text', 'Área de clientes', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.ingresar', 'Área de clientes: ingresar', 'text', 'Ingresar', null],
+            ['menu', 'menu.clientes_enlace', 'Área de clientes: enlace', 'url', 'https://sistema.juricorpvillanueva.com/login', null],
+            ['menu', 'menu.contacto', 'Contacto', 'text', 'Contacto', 'Vacío: no se muestra en el menú.'],
+            ['menu', 'menu.boton', 'Botón destacado: texto', 'text', 'Consultar', 'Vacío: no se muestra el botón.'],
+            ['menu', 'menu.boton_enlace', 'Botón destacado: enlace', 'url', '#contacto', null],
+
+            // ── Inicio ──
+            ['portada', 'portada.garantias', 'Garantías bajo los botones', 'textarea', "Confidencialidad\nÉtica profesional\nAtención personalizada", 'Una por línea (hasta 6). Vacío: no se muestran.'],
+            ['inicio', 'inicio.nosotros_boton', 'Nosotros: botón', 'text', 'Conozca al equipo', null],
+            ['inicio', 'inicio.blog_enlace', 'Blog: enlace «ver todo»', 'text', 'Ver todo el blog', null],
+
+            // ── Nosotros (también se usan en Inicio) ──
+            ['nosotros', 'nosotros.mision_titulo', 'Misión: título', 'text', 'Misión', null],
+            ['nosotros', 'nosotros.vision_titulo', 'Visión: título', 'text', 'Visión', null],
+            ['nosotros', 'nosotros.valores_titulo', 'Valores: título', 'text', 'Valores', null],
+            ['nosotros', 'nosotros.equipo_etiqueta', 'Equipo: etiqueta', 'text', 'Equipo', null],
+
+            // ── Prepago ──
+            ['prepago', 'prepago.condiciones_titulo', 'Condiciones: título', 'text', 'Condiciones', null],
+            ['prepago', 'prepago.medicos_pregunta', 'Aviso para médicos: pregunta', 'text', '¿Es médico u odontólogo?', 'Vacío: no se muestra el aviso.'],
+            ['prepago', 'prepago.medicos_enlace', 'Aviso para médicos: enlace', 'text', 'Conozca el plan para profesionales de la salud', null],
+
+            // ── Página de cada área ──
+            ['areas', 'areas.especialidades', 'Título de las sub-áreas', 'text', 'Especialidades', null],
+            ['areas', 'areas.cta_titulo', 'Recuadro lateral: título', 'text', '¿Necesita asesoramiento en :area?', ':area se reemplaza por el nombre del área.'],
+            ['areas', 'areas.cta_texto', 'Recuadro lateral: texto', 'text', 'Cuéntenos su caso; le responderemos a la brevedad.', null],
+            ['areas', 'areas.cta_boton', 'Recuadro lateral: botón', 'text', 'Consultar ahora', null],
+            ['areas', 'areas.otras', 'Título «otras áreas»', 'text', 'Otras áreas', null],
+
+            // ── Contacto ──
+            ['contacto', 'contacto.etiqueta', 'Etiqueta del formulario', 'text', 'Contacto', null],
+            ['contacto', 'contacto.campo_nombre', 'Formulario: nombre', 'text', 'Nombre y apellido', null],
+            ['contacto', 'contacto.campo_telefono', 'Formulario: teléfono', 'text', 'Teléfono', null],
+            ['contacto', 'contacto.campo_email', 'Formulario: correo', 'text', 'Correo electrónico', null],
+            ['contacto', 'contacto.campo_asunto', 'Formulario: asunto', 'text', 'Asunto', null],
+            ['contacto', 'contacto.campo_mensaje', 'Formulario: consulta', 'text', 'Su consulta', null],
+            ['contacto', 'contacto.boton', 'Formulario: botón', 'text', 'Enviar consulta', null],
+            ['contacto', 'contacto.nota', 'Formulario: nota al pie', 'text', 'Su consulta es confidencial.', null],
+            ['contacto', 'contacto.ok_titulo', 'Mensaje enviado: título', 'text', '¡Mensaje enviado!', null],
+            ['contacto', 'contacto.ok_texto', 'Mensaje enviado: texto', 'text', 'Gracias por escribirnos, le responderemos a la brevedad.', null],
+            ['contacto', 'contacto.como_llegar', 'Enlace «cómo llegar»', 'text', 'Cómo llegar', null],
+            ['contacto', 'contacto.telefonos_titulo', 'Título de teléfonos y correo', 'text', 'Teléfonos y correo', null],
+            ['contacto', 'contacto.horario_titulo', 'Título del horario', 'text', 'Horario de atención', null],
+
+            // ── Pie de página ──
+            ['pie', 'pie.areas_titulo', 'Columna de áreas: título', 'text', 'Áreas de práctica', null],
+            ['pie', 'pie.contacto_titulo', 'Columna de contacto: título', 'text', 'Contacto', null],
+            ['pie', 'pie.suscripcion_ok', 'Suscripción: mensaje de gracias', 'text', '¡Gracias por suscribirse!', null],
+            ['pie', 'pie.suscripcion_campo', 'Suscripción: texto del campo', 'text', 'Su email', null],
+            ['pie', 'pie.enlaces', 'Enlaces bajo la suscripción', 'textarea', "Servicio jurídico prepago | /servicios-juridicos\nMédicos y odontólogos | /medicos-y-odontologos\nBlog | /blog", 'Uno por línea: Texto | enlace'],
+
+            // ── Botones y textos comunes ──
+            ['textos', 'textos.ver_mas', 'Tarjetas de áreas: «ver más»', 'text', 'Ver más', null],
+            ['textos', 'textos.plan_cobertura', 'Planes: ver cobertura', 'text', 'Ver cobertura completa', null],
+            ['textos', 'textos.plan_detalles', 'Planes: ver detalles', 'text', 'Ver detalles', null],
+            ['textos', 'textos.plan_boton', 'Planes: botón', 'text', 'Quiero este plan', null],
+            ['textos', 'textos.leer_mas', 'Blog: «leer más»', 'text', 'Leer más', null],
+            ['textos', 'textos.min_lectura', 'Blog: «min de lectura»', 'text', 'min de lectura', null],
+            ['textos', 'textos.compartir', 'Compartir: título', 'text', 'Compartir', null],
+            ['textos', 'textos.volver_blog', 'Blog: volver', 'text', 'Volver al blog', null],
+            ['textos', 'textos.sigue_leyendo', 'Al final de una entrada: etiqueta', 'text', 'Sigue leyendo', null],
+            ['textos', 'textos.otras_novedades', 'Al final de una entrada del blog: título', 'text', 'Otras novedades', null],
+            ['textos', 'textos.blog_vacio_titulo', 'Blog sin entradas: título', 'text', 'Todavía no hay publicaciones', null],
+            ['textos', 'textos.facebook_boton', 'Botón «síganos en Facebook»', 'text', 'Síganos en Facebook', null],
+
+            // ── Artículos ──
+            ['articulos', 'articulos.etiqueta_tarjeta', 'Tarjeta: etiqueta', 'text', 'Artículo jurídico', null],
+            ['articulos', 'articulos.leer', 'Tarjeta: «leer»', 'text', 'Leer', null],
+            ['articulos', 'articulos.sin_opiniones', 'Tarjeta: sin opiniones', 'text', 'Sin opiniones aún', null],
+            ['articulos', 'articulos.vacio_titulo', 'Sin artículos: título', 'text', 'Todavía no hay artículos', null],
+            ['articulos', 'articulos.documento_titulo', 'Documento: título', 'text', 'Leer el artículo completo', null],
+            ['articulos', 'articulos.documento_boton', 'Documento: botón lateral', 'text', 'Descargar documento', null],
+            ['articulos', 'articulos.opiniones_titulo', 'Opiniones: título', 'text', 'Opiniones', null],
+            ['articulos', 'articulos.opiniones_vacio', 'Opiniones: sin comentarios', 'text', 'Todavía no hay opiniones. Sea el primero en comentar.', null],
+            ['articulos', 'articulos.form_titulo', 'Formulario: título', 'text', 'Deje su opinión', null],
+            ['articulos', 'articulos.form_calificacion', 'Formulario: calificación', 'text', 'Calificación', null],
+            ['articulos', 'articulos.form_nombre', 'Formulario: nombre', 'text', 'Nombre', null],
+            ['articulos', 'articulos.form_comentario', 'Formulario: comentario', 'text', 'Comentario', null],
+            ['articulos', 'articulos.form_boton', 'Formulario: botón', 'text', 'Enviar opinión', null],
+            ['articulos', 'articulos.form_nota', 'Formulario: aviso', 'text', 'Su nombre y comentario serán públicos. No incluya datos de casos personales.', null],
+            ['articulos', 'articulos.ok_titulo', 'Opinión enviada: título', 'text', '¡Gracias por su opinión!', null],
+            ['articulos', 'articulos.ok_texto', 'Opinión enviada: texto', 'text', 'Su comentario fue enviado.', null],
+            ['articulos', 'articulos.cta_titulo', 'Recuadro lateral: título', 'text', '¿Necesita asesoramiento?', null],
+            ['articulos', 'articulos.cta_texto', 'Recuadro lateral: texto', 'text', 'Consulte su caso con nuestros profesionales.', null],
+            ['articulos', 'articulos.cta_boton', 'Recuadro lateral: botón', 'text', 'Consultar', null],
+            ['articulos', 'articulos.volver', 'Volver a la lista', 'text', 'Volver a artículos', null],
+            ['articulos', 'articulos.otros', 'Al final: título', 'text', 'Otros artículos', null],
+
+            // ── Residencia ──
+            ['residencia', 'residencia.pasos_etiqueta', 'Pasos: etiqueta', 'text', 'Cómo trabajamos', null],
+            ['residencia', 'residencia.form_etiqueta', 'Formulario: etiqueta', 'text', 'Diagnóstico gratuito', null],
+            ['residencia', 'residencia.campo_nombre', 'Formulario: nombre', 'text', 'Nombre completo', null],
+            ['residencia', 'residencia.campo_pais', 'Formulario: país', 'text', 'País de origen', null],
+            ['residencia', 'residencia.campo_email', 'Formulario: email', 'text', 'Email', null],
+            ['residencia', 'residencia.campo_telefono', 'Formulario: teléfono', 'text', 'Teléfono / WhatsApp', null],
+            ['residencia', 'residencia.campo_motivo', 'Formulario: motivo', 'text', 'Motivo del contacto', null],
+            ['residencia', 'residencia.campo_motivo_vacio', 'Formulario: opción vacía del motivo', 'text', 'Seleccioná una opción', null],
+            ['residencia', 'residencia.campo_mensaje', 'Formulario: mensaje', 'text', 'Mensaje', null],
+            ['residencia', 'residencia.consentimiento', 'Formulario: casilla de consentimiento', 'text', 'Acepto que mis datos se usen para responder esta solicitud.', null],
+            ['residencia', 'residencia.form_boton', 'Formulario: botón', 'text', 'Enviar solicitud', null],
+            ['residencia', 'residencia.ok_titulo', 'Solicitud enviada: título', 'text', '¡Solicitud enviada!', null],
+            ['residencia', 'residencia.ok_texto', 'Solicitud enviada: texto', 'text', 'Nos pondremos en contacto a la brevedad.', null],
+            ['residencia', 'residencia.whatsapp_boton', 'WhatsApp: botón', 'text', 'Contactar por WhatsApp', null],
         ];
 
         foreach ($fields as $i => [$section, $key, $label, $type, $value, $help]) {
@@ -188,7 +310,9 @@ class ContentSeeder extends Seeder
                 'sort' => ($i + 1) * 10,
             ]);
 
-            if (! $content->exists || blank($content->value)) {
+            // Solo los campos nuevos reciben el valor inicial: un campo que se vació a propósito
+            // en el panel (por ejemplo, para ocultar una opción del menú) queda vacío.
+            if (! $content->exists) {
                 $content->value = $value;
             }
 

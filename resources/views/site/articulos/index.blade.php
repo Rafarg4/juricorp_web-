@@ -24,7 +24,7 @@
             @elseif ($articulos->isEmpty())
                 <div class="blog-empty reveal">
                     <span class="doc-icon"><x-admin.icon name="file-text" :size="30" /></span>
-                    <h2>Todavía no hay artículos</h2>
+                    <h2>{{ texto('articulos.vacio_titulo', 'Todavía no hay artículos') }}</h2>
                     <p {{ editable('articulos.vacio_texto') }}>{{ content('articulos.vacio_texto') }}</p>
                 </div>
             @else

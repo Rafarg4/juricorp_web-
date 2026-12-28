@@ -45,7 +45,7 @@
                 <article class="prose">{{ $area->bodyHtml() }}</article>
 
                 @if ($area->children->isNotEmpty())
-                    <h2 class="subsection-title">Especialidades</h2>
+                    <h2 class="subsection-title">{{ texto('areas.especialidades', 'Especialidades') }}</h2>
                     <div class="area-grid area-grid-2">
                         @foreach ($area->children as $child)
                             @include('site.partials.area-card', ['area' => $child])
@@ -57,9 +57,9 @@
             <aside class="post-aside">
                 <div class="aside-cta">
                     <span class="mvv-icon"><x-admin.icon name="scale" :size="24" /></span>
-                    <h3>¿Necesita asesoramiento en {{ mb_strtolower($area->title) }}?</h3>
-                    <p>Cuéntenos su caso; le responderemos a la brevedad.</p>
-                    <a href="#contacto" class="btn btn-primary btn-block">Consultar ahora</a>
+                    <h3>{{ texto('areas.cta_titulo', '¿Necesita asesoramiento en :area?', [':area' => mb_strtolower($area->title)]) }}</h3>
+                    <p>{{ texto('areas.cta_texto', 'Cuéntenos su caso; le responderemos a la brevedad.') }}</p>
+                    <a href="#contacto" class="btn btn-primary btn-block">{{ texto('areas.cta_boton', 'Consultar ahora') }}</a>
                     @foreach (preg_split('/\s*[–—,\-\/]\s*(?=\d)/u', (string) content('contacto.telefonos'), -1, PREG_SPLIT_NO_EMPTY) as $phone)
                         <a href="tel:{{ tel_href($phone) }}" class="aside-phone"><x-admin.icon name="phone" :size="16" /> {{ trim($phone) }}</a>
                     @endforeach
@@ -67,7 +67,7 @@
 
                 @if ($others->isNotEmpty())
                     <nav class="aside-list" aria-label="Otras áreas">
-                        <h3>Otras áreas</h3>
+                        <h3>{{ texto('areas.otras', 'Otras áreas') }}</h3>
                         @foreach ($others as $other)
                             <a href="{{ $other->url() }}" @class(['active' => $area->parent_id === $other->id])>{{ $other->title }} <x-admin.icon name="chevron-right" :size="15" /></a>
                         @endforeach

@@ -21,7 +21,7 @@
 
             @if (content('prepago.condiciones'))
                 <div class="conditions reveal">
-                    <h3><x-admin.icon name="file-text" :size="20" /> Condiciones</h3>
+                    <h3><x-admin.icon name="file-text" :size="20" /> {{ texto('prepago.condiciones_titulo', 'Condiciones') }}</h3>
                     <ul {{ editable('prepago.condiciones', modal: true) }}>
                         @foreach (content_lines('prepago.condiciones') as $item)
                             <li>{{ $item }}</li>
@@ -30,7 +30,9 @@
                 </div>
             @endif
 
-            <p class="center muted reveal">¿Es médico u odontólogo? <a href="{{ route('medicos') }}">Conozca el plan para profesionales de la salud</a>.</p>
+            @if (mostrar('prepago.medicos_pregunta'))
+                <p class="center muted reveal">{{ texto('prepago.medicos_pregunta', '¿Es médico u odontólogo?') }} <a href="{{ route('medicos') }}">{{ texto('prepago.medicos_enlace', 'Conozca el plan para profesionales de la salud') }}</a>.</p>
+            @endif
         </div>
     </section>
 

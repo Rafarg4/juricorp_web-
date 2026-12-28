@@ -39,17 +39,17 @@
         <div class="container mvv-grid">
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="target" :size="26" /></span>
-                <h3>Misión</h3>
+                <h3>{{ texto('nosotros.mision_titulo', 'Misión') }}</h3>
                 <p {{ editable('nosotros.mision') }}>{{ content('nosotros.mision') }}</p>
             </article>
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="eye" :size="26" /></span>
-                <h3>Visión</h3>
+                <h3>{{ texto('nosotros.vision_titulo', 'Visión') }}</h3>
                 <p {{ editable('nosotros.vision') }}>{{ content('nosotros.vision') }}</p>
             </article>
             <article class="mvv-card reveal">
                 <span class="mvv-icon"><x-admin.icon name="award" :size="26" /></span>
-                <h3>Valores</h3>
+                <h3>{{ texto('nosotros.valores_titulo', 'Valores') }}</h3>
                 <ul class="tag-list" {{ editable('nosotros.valores', modal: true) }}>
                     @foreach (content_lines('nosotros.valores') as $value)
                         <li>{{ $value }}</li>
@@ -62,7 +62,7 @@
     <section class="section section-sand" id="equipo">
         <div class="container">
             <header class="section-head reveal">
-                <span class="eyebrow">Equipo</span>
+                <span class="eyebrow">{{ texto('nosotros.equipo_etiqueta', 'Equipo') }}</span>
                 <h2 {{ editable('nosotros.equipo_titulo') }}>{{ content('nosotros.equipo_titulo') }}</h2>
                 @if (content('nosotros.equipo_texto'))<p {{ editable('nosotros.equipo_texto') }}>{{ content('nosotros.equipo_texto') }}</p>@endif
             </header>

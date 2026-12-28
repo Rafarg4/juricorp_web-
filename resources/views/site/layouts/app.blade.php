@@ -104,11 +104,11 @@
 
         <nav class="main-nav" id="main-nav" aria-label="Principal">
             <ul>
-                <li><a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>Inicio</a></li>
-                <li><a href="{{ route('nosotros') }}" @class(['active' => request()->routeIs('nosotros')])>Nosotros</a></li>
-                @if ($navAreas->isNotEmpty())
+                @if (mostrar('menu.inicio'))<li><a href="{{ route('home') }}" @class(['active' => request()->routeIs('home')])>{{ texto('menu.inicio', 'Inicio') }}</a></li>@endif
+                @if (mostrar('menu.nosotros'))<li><a href="{{ route('nosotros') }}" @class(['active' => request()->routeIs('nosotros')])>{{ texto('menu.nosotros', 'Nosotros') }}</a></li>@endif
+                @if ($navAreas->isNotEmpty() && mostrar('menu.areas'))
                     <li class="has-dropdown">
-                        <a href="{{ route('home') }}#areas" @class(['active' => $inAreas])>Áreas <x-admin.icon name="chevron-down" :size="14" /></a>
+                        <a href="{{ route('home') }}#areas" @class(['active' => $inAreas])>{{ texto('menu.areas', 'Áreas') }} <x-admin.icon name="chevron-down" :size="14" /></a>
                         <ul class="dropdown">
                             @foreach ($navAreas as $area)
                                 <li>
@@ -121,26 +121,33 @@
                         </ul>
                     </li>
                 @endif
-                <li class="has-dropdown">
-                    <a href="{{ route('prepago') }}" @class(['active' => $inServices])>Servicios <x-admin.icon name="chevron-down" :size="14" /></a>
-                    <ul class="dropdown">
-                        <li><a href="{{ route('prepago') }}">Servicio jurídico prepago</a></li>
-                        <li><a href="{{ route('medicos') }}">Médicos y odontólogos</a></li>
-                    </ul>
-                </li>
-                <li><a href="{{ route('blog.index') }}" @class(['active' => request()->routeIs('blog.*')])>Blog</a></li>
-                <li><a href="{{ route('articulos.index') }}" @class(['active' => request()->routeIs('articulos.*')])>Artículos</a></li>
-                <li><a href="{{ route('residencia') }}" @class(['active' => request()->routeIs('residencia')])>Residencia Legal y Fiscal</a></li>
-                <li><a href="https://ruvicha-desarrollo-inmobiliario.com/">Los Olivos</a></li>
-                <li class="has-dropdown">
-                    <a href="https://sistema.juricorpvillanueva.com/login">Área de clientes <x-admin.icon name="chevron-down" :size="14" /></a>
-                    <ul class="dropdown">
-                        <li><a href="https://sistema.juricorpvillanueva.com/login">Ingresar</a></li>
-                    </ul>
-                </li>
-                <li><a href="#contacto">Contacto</a></li>
+                @if (mostrar('menu.servicios') && (mostrar('menu.prepago') || mostrar('menu.medicos')))
+                    <li class="has-dropdown">
+                        <a href="{{ route('prepago') }}" @class(['active' => $inServices])>{{ texto('menu.servicios', 'Servicios') }} <x-admin.icon name="chevron-down" :size="14" /></a>
+                        <ul class="dropdown">
+                            @if (mostrar('menu.prepago'))<li><a href="{{ route('prepago') }}">{{ texto('menu.prepago', 'Servicio jurídico prepago') }}</a></li>@endif
+                            @if (mostrar('menu.medicos'))<li><a href="{{ route('medicos') }}">{{ texto('menu.medicos', 'Médicos y odontólogos') }}</a></li>@endif
+                        </ul>
+                    </li>
+                @endif
+                @if (mostrar('menu.blog'))<li><a href="{{ route('blog.index') }}" @class(['active' => request()->routeIs('blog.*')])>{{ texto('menu.blog', 'Blog') }}</a></li>@endif
+                @if (mostrar('menu.articulos'))<li><a href="{{ route('articulos.index') }}" @class(['active' => request()->routeIs('articulos.*')])>{{ texto('menu.articulos', 'Artículos') }}</a></li>@endif
+                @if (mostrar('menu.residencia'))<li><a href="{{ route('residencia') }}" @class(['active' => request()->routeIs('residencia')])>{{ texto('menu.residencia', 'Residencia Legal y Fiscal') }}</a></li>@endif
+                @if (mostrar('menu.olivos'))<li><a href="{{ content('menu.olivos_enlace', 'https://ruvicha-desarrollo-inmobiliario.com/') }}" {{ editable_link('menu.olivos_enlace') }}>{{ texto('menu.olivos', 'Los Olivos') }}</a></li>@endif
+                @if (mostrar('menu.clientes'))
+                    @php $clientesUrl = content('menu.clientes_enlace', 'https://sistema.juricorpvillanueva.com/login'); @endphp
+                    <li class="has-dropdown">
+                        <a href="{{ $clientesUrl }}">{{ texto('menu.clientes', 'Área de clientes') }} <x-admin.icon name="chevron-down" :size="14" /></a>
+                        <ul class="dropdown">
+                            <li><a href="{{ $clientesUrl }}" {{ editable_link('menu.clientes_enlace') }}>{{ texto('menu.ingresar', 'Ingresar') }}</a></li>
+                        </ul>
+                    </li>
+                @endif
+                @if (mostrar('menu.contacto'))<li><a href="#contacto">{{ texto('menu.contacto', 'Contacto') }}</a></li>@endif
             </ul>
-            <a href="#contacto" class="btn btn-primary nav-cta">Consultar</a>
+            @if (mostrar('menu.boton'))
+                <a href="{{ content('menu.boton_enlace', '#contacto') }}" class="btn btn-primary nav-cta" {{ editable_link('menu.boton_enlace') }}>{{ texto('menu.boton', 'Consultar') }}</a>
+            @endif
         </nav>
 
         <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="main-nav">
@@ -175,7 +182,7 @@
         </div>
 
         <div>
-            <h3>Áreas de práctica</h3>
+            <h3>{{ texto('pie.areas_titulo', 'Áreas de práctica') }}</h3>
             <ul class="footer-links">
                 @foreach ($navAreas->take(8) as $area)
                     <li><a href="{{ $area->url() }}">{{ $area->title }}</a></li>
@@ -184,7 +191,7 @@
         </div>
 
         <div>
-            <h3>Contacto</h3>
+            <h3>{{ texto('pie.contacto_titulo', 'Contacto') }}</h3>
             <ul class="footer-contact">
                 @if (content('contacto.direccion'))
                     <li><x-admin.icon name="map-pin" :size="16" /> <span>{{ content('contacto.direccion') }}</span></li>
@@ -202,22 +209,23 @@
             <h3 {{ editable('pie.suscripcion_titulo') }}>{{ content('pie.suscripcion_titulo', 'Suscripción') }}</h3>
             <p class="footer-muted" {{ editable('pie.suscripcion_texto') }}>{{ content('pie.suscripcion_texto') }}</p>
             @if (session('subscribe_ok'))
-                <p class="form-success"><x-admin.icon name="check-circle" :size="16" /> ¡Gracias por suscribirse!</p>
+                <p class="form-success"><x-admin.icon name="check-circle" :size="16" /> {{ texto('pie.suscripcion_ok', '¡Gracias por suscribirse!') }}</p>
             @else
                 <form method="POST" action="{{ route('subscribe.store') }}" class="subscribe-form">
                     @csrf
                     <div class="hp" aria-hidden="true"><label>No completar <input type="text" name="zx_confirmacion" value="" tabindex="-1" autocomplete="one-time-code" data-lpignore="true" data-1p-ignore data-form-type="other"></label></div>
                     <label for="sub-email" class="sr-only">Email</label>
-                    <input type="email" id="sub-email" name="email" placeholder="Su email" required value="{{ $errors->subscribe->any() ? old('email') : '' }}">
+                    <input type="email" id="sub-email" name="email" placeholder="{{ content('pie.suscripcion_campo', 'Su email') ?: 'Su email' }}" required value="{{ $errors->subscribe->any() ? old('email') : '' }}">
                     <button type="submit" aria-label="Suscribirme"><x-admin.icon name="send" :size="18" /></button>
                 </form>
                 @error('email', 'subscribe')<p class="form-error">{{ $message }}</p>@enderror
             @endif
             <ul class="footer-links footer-links-small">
-                <li><a href="{{ route('prepago') }}">Servicio jurídico prepago</a></li>
-                <li><a href="{{ route('medicos') }}">Médicos y odontólogos</a></li>
-                <li><a href="{{ route('blog.index') }}">Blog</a></li>
+                @foreach (content_links('pie.enlaces', "Servicio jurídico prepago | /servicios-juridicos\nMédicos y odontólogos | /medicos-y-odontologos\nBlog | /blog") as $enlace)
+                    <li><a href="{{ $enlace['url'] }}" @if ($enlace['externo']) target="_blank" rel="noopener" @endif>{{ $enlace['texto'] }}</a></li>
+                @endforeach
             </ul>
+            @if (edit_mode())<button type="button" class="ie-btn" {{ editable('pie.enlaces', modal: true) }}>Editar enlaces</button>@endif
         </div>
     </div>
 

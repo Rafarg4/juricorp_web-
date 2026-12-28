@@ -51,7 +51,7 @@
         <section class="section">
             <div class="container">
                 <header class="section-head reveal">
-                    <span class="eyebrow">Cómo trabajamos</span>
+                    <span class="eyebrow">{{ texto('residencia.pasos_etiqueta', 'Cómo trabajamos') }}</span>
                     <h2 {{ editable('residencia.pasos_titulo') }}>{{ content('residencia.pasos_titulo') }}</h2>
                 </header>
                 <ol class="residencia-pasos reveal" {{ editable('residencia.pasos', modal: true) }}>
@@ -105,14 +105,14 @@
     <section class="section" id="diagnostico">
         <div class="container residencia-form-grid">
             <div class="contact-form-card reveal">
-                <span class="eyebrow">Diagnóstico gratuito</span>
+                <span class="eyebrow">{{ texto('residencia.form_etiqueta', 'Diagnóstico gratuito') }}</span>
                 <h2 {{ editable('residencia.form_titulo') }}>{{ content('residencia.form_titulo') }}</h2>
                 <p class="muted" {{ editable('residencia.form_texto') }}>{{ content('residencia.form_texto') }}</p>
 
                 @if (session('residencia_ok'))
                     <div class="form-success-box" role="status">
                         <x-admin.icon name="check-circle" :size="22" />
-                        <div><strong>¡Solicitud enviada!</strong><br>Nos pondremos en contacto a la brevedad.</div>
+                        <div><strong>{{ texto('residencia.ok_titulo', '¡Solicitud enviada!') }}</strong><br>{{ texto('residencia.ok_texto', 'Nos pondremos en contacto a la brevedad.') }}</div>
                     </div>
                 @else
                     <form method="POST" action="{{ route('residencia.store') }}" class="contact-form" novalidate>
@@ -121,32 +121,32 @@
 
                         <div class="form-row">
                             <div class="form-field">
-                                <label for="r-nombre">Nombre completo</label>
+                                <label for="r-nombre">{{ texto('residencia.campo_nombre', 'Nombre completo') }}</label>
                                 <input type="text" id="r-nombre" name="nombre" maxlength="120" required autocomplete="name" value="{{ old('nombre') }}" @class(['invalid' => $errors->residencia->has('nombre')])>
                                 @error('nombre', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="form-field">
-                                <label for="r-pais">País de origen</label>
+                                <label for="r-pais">{{ texto('residencia.campo_pais', 'País de origen') }}</label>
                                 <input type="text" id="r-pais" name="pais" maxlength="80" required autocomplete="country-name" value="{{ old('pais') }}" @class(['invalid' => $errors->residencia->has('pais')])>
                                 @error('pais', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-field">
-                                <label for="r-email">Email</label>
+                                <label for="r-email">{{ texto('residencia.campo_email', 'Email') }}</label>
                                 <input type="email" id="r-email" name="email" maxlength="255" required autocomplete="email" value="{{ old('email') }}" @class(['invalid' => $errors->residencia->has('email')])>
                                 @error('email', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                             </div>
                             <div class="form-field">
-                                <label for="r-telefono">Teléfono / WhatsApp</label>
+                                <label for="r-telefono">{{ texto('residencia.campo_telefono', 'Teléfono / WhatsApp') }}</label>
                                 <input type="tel" id="r-telefono" name="telefono" maxlength="50" required autocomplete="tel" value="{{ old('telefono') }}" @class(['invalid' => $errors->residencia->has('telefono')])>
                                 @error('telefono', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                             </div>
                         </div>
                         <div class="form-field">
-                            <label for="r-motivo">Motivo del contacto</label>
+                            <label for="r-motivo">{{ texto('residencia.campo_motivo', 'Motivo del contacto') }}</label>
                             <select id="r-motivo" name="motivo" required @class(['invalid' => $errors->residencia->has('motivo')])>
-                                <option value="">Seleccioná una opción</option>
+                                <option value="">{{ content('residencia.campo_motivo_vacio', 'Seleccioná una opción') ?: 'Seleccioná una opción' }}</option>
                                 @foreach ($motivos as $motivo)
                                     <option value="{{ $motivo }}" @selected(old('motivo') === $motivo)>{{ $motivo }}</option>
                                 @endforeach
@@ -154,16 +154,16 @@
                             @error('motivo', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="form-field">
-                            <label for="r-mensaje">Mensaje <span class="optional">(opcional)</span></label>
+                            <label for="r-mensaje">{{ texto('residencia.campo_mensaje', 'Mensaje') }} <span class="optional">(opcional)</span></label>
                             <textarea id="r-mensaje" name="mensaje" rows="4" maxlength="5000">{{ old('mensaje') }}</textarea>
                             @error('mensaje', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
                         </div>
                         <div class="form-check">
                             <input type="checkbox" id="r-consentimiento" name="consentimiento" value="1" @checked(old('consentimiento'))>
-                            <label for="r-consentimiento">Acepto que mis datos se usen para responder esta solicitud. <span class="muted" {{ editable('residencia.privacidad') }}>{{ content('residencia.privacidad') }}</span></label>
+                            <label for="r-consentimiento">{{ texto('residencia.consentimiento', 'Acepto que mis datos se usen para responder esta solicitud.') }} <span class="muted" {{ editable('residencia.privacidad') }}>{{ content('residencia.privacidad') }}</span></label>
                         </div>
                         @error('consentimiento', 'residencia')<span class="form-error">{{ $message }}</span>@enderror
-                        <button type="submit" class="btn btn-primary btn-lg btn-block"><x-admin.icon name="send" :size="18" /> Enviar solicitud</button>
+                        <button type="submit" class="btn btn-primary btn-lg btn-block"><x-admin.icon name="send" :size="18" /> {{ texto('residencia.form_boton', 'Enviar solicitud') }}</button>
                     </form>
                 @endif
             </div>
@@ -173,7 +173,7 @@
                 <h3 {{ editable('residencia.whatsapp_titulo') }}>{{ content('residencia.whatsapp_titulo') }}</h3>
                 <p {{ editable('residencia.whatsapp_texto') }}>{{ content('residencia.whatsapp_texto') }}</p>
                 @if ($waLink)
-                    <a href="{{ $waLink }}" class="btn btn-light btn-block" target="_blank" rel="noopener">Contactar por WhatsApp</a>
+                    <a href="{{ $waLink }}" class="btn btn-light btn-block" target="_blank" rel="noopener">{{ texto('residencia.whatsapp_boton', 'Contactar por WhatsApp') }}</a>
                 @endif
                 @foreach (preg_split('/\s*[–—,\-\/]\s*(?=\d)/u', (string) content('contacto.telefonos'), -1, PREG_SPLIT_NO_EMPTY) as $phone)
                     <a href="tel:{{ tel_href($phone) }}" class="aside-phone"><x-admin.icon name="phone" :size="16" /> {{ trim($phone) }}</a>
