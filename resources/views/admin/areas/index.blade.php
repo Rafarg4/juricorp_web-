@@ -41,7 +41,7 @@
                                         @endif
                                         <div>
                                             <div class="title">@if ($esSub)<span class="muted">↳</span> @endif{{ $fila->title }}</div>
-                                            <div class="sub">{{ \Illuminate\Support\Str::limit($fila->summary(), 70) }}</div>
+                                            <div class="sub">@if ($fila->grupo)<strong>{{ $fila->grupo }}</strong> · @endif{{ \Illuminate\Support\Str::limit($fila->summary(), 70) }}</div>
                                         </div>
                                     </a>
                                 </td>

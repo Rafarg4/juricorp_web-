@@ -27,19 +27,9 @@ class HomeController extends Controller
         return view('site.nosotros');
     }
 
-    public function prepago(): View
-    {
-        return view('site.prepago');
-    }
-
-    public function medicos(): View
-    {
-        return view('site.medicos');
-    }
-
     public function sitemap(): Response
     {
-        $urls = collect([route('home'), route('nosotros'), route('prepago'), route('medicos'), route('blog.index'), route('articulos.index'), route('residencia')])
+        $urls = collect([route('home'), route('nosotros'), route('blog.index'), route('articulos.index'), route('residencia')])
             ->merge(Area::query()->active()->ordered()->get()->map->url())
             ->merge(Post::query()->published()->get()->map(fn (Post $p) => route('blog.show', $p)));
 

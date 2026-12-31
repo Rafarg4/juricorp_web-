@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +13,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
 /** Área de práctica del estudio. Se ve en /{slug} (igual que en la web anterior). */
-#[Fillable(['title', 'slug', 'parent_id', 'excerpt', 'body', 'image', 'sort', 'featured', 'active'])]
+#[Fillable(['title', 'slug', 'parent_id', 'grupo', 'excerpt', 'body', 'image', 'sort', 'featured', 'active'])]
 class Area extends Model
 {
     protected function casts(): array
@@ -57,6 +58,17 @@ class Area extends Model
     public function imageUrl(): ?string
     {
         return Content::imageUrl($this->image);
+    }
+
+    /**
+     * Áreas agrupadas por su «grupo», en el orden en que aparece cada grupo.
+     * Las que no tienen grupo quedan juntas bajo la clave "".
+     *
+     * @return \Illuminate\Support\Collection<string, Collection<int, Area>>
+     */
+    public static function agrupar(Collection $areas): \Illuminate\Support\Collection
+    {
+        return $areas->groupBy(fn (Area $a) => trim((string) $a->grupo));
     }
 
     /** Texto en Markdown simple; el HTML que escriba el usuario se descarta. */

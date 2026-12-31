@@ -27,7 +27,7 @@ class SiteTest extends TestCase
             ->assertSee('Juricorp Villanueva')
             ->assertSee('Escríbanos su consulta')
             ->assertSee('/img/portada/edificio-mariscal.jpg')
-            ->assertSee('Plan Cabal')
+            ->assertDontSee('Plan Cabal')
             ->assertSee('071 208 538');
 
         Content::where('key', 'portada.titulo')->update(['value' => 'Título cambiado desde el panel']);

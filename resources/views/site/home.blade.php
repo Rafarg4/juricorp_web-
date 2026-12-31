@@ -67,13 +67,44 @@
                 </div>
             @endif
 
-            <div class="area-grid">
-                @foreach ($areas as $area)
-                    @include('site.partials.area-card', ['area' => $area])
-                @endforeach
-            </div>
+            {{-- Agrupadas por su «grupo» (Penal y empresas, Prevención…); sin grupo, una sola grilla. --}}
+            @foreach (\App\Models\Area::agrupar($areas) as $grupo => $lista)
+                <div class="area-group">
+                    @if ($grupo !== '')<h3 class="area-group-title reveal">{{ $grupo }}</h3>@endif
+                    <div class="area-grid">
+                        @foreach ($lista as $area)
+                            @include('site.partials.area-card', ['area' => $area])
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
         </div>
     </section>
+
+    {{-- ═══════════════ SECTORES ═══════════════ --}}
+    @php $sectores = content_sectores('inicio.sectores'); @endphp
+    @if ($sectores || edit_mode())
+        <section class="section section-tight" id="sectores">
+            <div class="container">
+                <header class="section-head reveal">
+                    <span class="eyebrow" {{ editable('inicio.sectores_etiqueta') }}>{{ content('inicio.sectores_etiqueta', 'Sectores económicos') }}</span>
+                    <h2 {{ editable('inicio.sectores_titulo') }}>{{ content('inicio.sectores_titulo', 'Sectores que atendemos') }}</h2>
+                    @if (content('inicio.sectores_texto'))<p {{ editable('inicio.sectores_texto') }}>{{ content('inicio.sectores_texto') }}</p>@endif
+                </header>
+                <ul class="sector-grid" {{ editable('inicio.sectores', modal: true) }}>
+                    @foreach ($sectores as $sector)
+                        <li class="sector reveal">
+                            @if ($sector['url'] && ! edit_mode())
+                                <a href="{{ $sector['url'] }}"><strong>{{ $sector['nombre'] }}</strong><span>{{ $sector['texto'] }}</span><x-admin.icon name="arrow-right" :size="15" /></a>
+                            @else
+                                <div><strong>{{ $sector['nombre'] }}</strong><span>{{ $sector['texto'] }}</span></div>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
+    @endif
 
     {{-- ═══════════════ NOSOTROS ═══════════════ --}}
     <section class="section" id="nosotros">
@@ -111,22 +142,6 @@
                     @endforeach
                 </ul>
             </article>
-        </div>
-    </section>
-
-    {{-- ═══════════════ PLANES ═══════════════ --}}
-    <section class="section section-dark" id="planes">
-        <div class="container">
-            <header class="section-head section-head-light reveal">
-                <span class="eyebrow" {{ editable('inicio.planes_etiqueta') }}>{{ content('inicio.planes_etiqueta') }}</span>
-                <h2 {{ editable('inicio.planes_titulo') }}>{{ content('inicio.planes_titulo') }}</h2>
-                @if (content('inicio.planes_texto'))<p {{ editable('inicio.planes_texto') }}>{{ content('inicio.planes_texto') }}</p>@endif
-            </header>
-            <div class="plan-grid">
-                @include('site.partials.plan', ['plan' => 'prepago.plan1', 'link' => route('prepago')])
-                @include('site.partials.plan', ['plan' => 'prepago.plan2', 'link' => route('prepago')])
-                @include('site.partials.plan', ['plan' => 'medicos.plan', 'link' => route('medicos')])
-            </div>
         </div>
     </section>
 

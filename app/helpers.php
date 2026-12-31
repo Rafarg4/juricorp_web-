@@ -30,7 +30,7 @@ if (! function_exists('editable')) {
      * Fuera del modo edición no imprime nada.
      *
      * Uso: <h2 {{ editable('proyectos.titulo') }}>{{ content('proyectos.titulo') }}</h2>
-     *      <ul {{ editable('prepago.condiciones', modal: true) }}>…</ul>  (se edita en una ventana)
+     *      <ul {{ editable('residencia.razones', modal: true) }}>…</ul>  (se edita en una ventana)
      */
     function editable(string $key, bool $modal = false): HtmlString
     {
@@ -198,6 +198,26 @@ if (! function_exists('content_links')) {
     }
 }
 
+if (! function_exists('content_sectores')) {
+    /**
+     * Sectores atendidos, uno por línea: «Nombre | texto» o «Nombre | texto | enlace».
+     * El enlace es opcional; si no es una dirección del sitio (/…, #…) o web (http…), se ignora.
+     *
+     * @return array<int, array{nombre: string, texto: string, url: ?string}>
+     */
+    function content_sectores(string $key, ?string $default = null): array
+    {
+        return array_values(array_filter(array_map(function (string $line) {
+            [$nombre, $texto, $url] = array_pad(array_map('trim', explode('|', $line, 3)), 3, '');
+            if ($nombre === '') {
+                return null;
+            }
+
+            return ['nombre' => $nombre, 'texto' => $texto, 'url' => preg_match('~^(/(?!/)|#|https?://)~i', $url) ? $url : null];
+        }, content_lines($key, $default))));
+    }
+}
+
 if (! function_exists('section_label')) {
     /** Nombre legible de una sección de contenidos (menú del panel). */
     function section_label(string $section): string
@@ -207,8 +227,6 @@ if (! function_exists('section_label')) {
             'portada' => 'Inicio · Portada',
             'inicio' => 'Inicio · Secciones',
             'nosotros' => 'Nosotros',
-            'prepago' => 'Servicio jurídico prepago',
-            'medicos' => 'Médicos y odontólogos',
             'blog' => 'Blog',
             'articulos' => 'Artículos',
             'residencia' => 'Residencia legal y fiscal',

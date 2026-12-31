@@ -87,8 +87,6 @@ class BlogTest extends TestCase
     {
         $this->get('/')
             ->assertSee(route('nosotros'), false)
-            ->assertSee(route('prepago'), false)
-            ->assertSee(route('medicos'), false)
             ->assertSee(route('blog.index'), false);
     }
 

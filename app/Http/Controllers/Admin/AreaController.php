@@ -69,6 +69,7 @@ class AreaController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'slug' => ['nullable', 'string', 'max:200', 'regex:/^[a-z0-9-]+$/', Rule::notIn(Area::RESERVED_SLUGS), Rule::unique('areas', 'slug')->ignore($area)],
+            'grupo' => ['nullable', 'string', 'max:80'],
             'parent_id' => ['nullable', 'integer', Rule::exists('areas', 'id')->whereNull('parent_id'), Rule::notIn(array_filter([$area->id]))],
             'excerpt' => ['nullable', 'string', 'max:300'],
             'body' => ['nullable', 'string', 'max:100000'],
@@ -84,7 +85,7 @@ class AreaController extends Controller
             'parent_id.exists' => 'Solo se puede poner dentro de un área principal.',
             'parent_id.not_in' => 'Un área no puede estar dentro de sí misma.',
         ], [
-            'title' => 'título', 'slug' => 'dirección', 'parent_id' => 'área principal', 'excerpt' => 'resumen', 'body' => 'contenido', 'image' => 'imagen',
+            'title' => 'título', 'grupo' => 'grupo', 'slug' => 'dirección', 'parent_id' => 'área principal', 'excerpt' => 'resumen', 'body' => 'contenido', 'image' => 'imagen',
         ]);
 
         if (! empty($data['parent_id']) && $area->exists && $area->children()->exists()) {
@@ -95,6 +96,8 @@ class AreaController extends Controller
             'title' => $data['title'],
             'slug' => Area::uniqueSlug(($data['slug'] ?? null) ?: $data['title'], $area->id),
             'parent_id' => $data['parent_id'] ?? null,
+            // Las subáreas siguen a su principal: el grupo solo tiene sentido en las principales.
+            'grupo' => empty($data['parent_id']) ? (trim((string) ($data['grupo'] ?? '')) ?: null) : null,
             'excerpt' => $data['excerpt'] ?? null,
             'body' => $data['body'] ?? null,
             'sort' => (int) ($data['sort'] ?? 0),

@@ -21,12 +21,8 @@ class ContentSeeder extends Seeder
     {
         $data = json_decode(file_get_contents(database_path('seeders/data/juricorp.json')), true, 512, JSON_THROW_ON_ERROR);
         $a = $data['ajustes'];
-        [$esencial, $cabal] = $data['prepago']['planes'];
-        $medicos = $data['medicos'];
-        $planMedicos = $medicos['planes'][0];
         $equipo = implode("\n", array_map(fn ($m) => $m['nombre'].' | '.$m['cargo'], $data['equipo']));
         $direccion = str_replace("\n", ' ', $a['sitio_direccion']);
-        $condiciones = "En ambos planes los trabajos y servicios ofrecidos son para dentro del territorio paraguayo.\nLos traslados, pagos de impuestos, tasas, costos y contribuciones están a cargo del cliente.\nEl beneficiario abarca al cliente, su cónyuge y descendientes hasta el 1er. grado hasta su mayoría de edad.\nContrato mínimo de 12 meses.";
         $md = 'Formato: **negrita**, ### subtítulo, - lista. Deja una línea en blanco entre párrafos.';
 
         $fields = [
@@ -50,9 +46,9 @@ class ContentSeeder extends Seeder
             ['portada', 'portada.etiqueta', 'Etiqueta superior', 'text', $a['sitio_hero_etiqueta'], null],
             ['portada', 'portada.titulo', 'Título', 'text', $a['sitio_hero_titulo'], null],
             ['portada', 'portada.subtitulo', 'Subtítulo', 'textarea', $a['sitio_hero_texto'], null],
-            ['portada', 'portada.boton_texto', 'Botón principal: texto', 'text', 'Solicite una cita', null],
+            ['portada', 'portada.boton_texto', 'Botón principal: texto', 'text', 'Solicitar reunión profesional', null],
             ['portada', 'portada.boton_enlace', 'Botón principal: enlace', 'url', '#contacto', null],
-            ['portada', 'portada.boton2_texto', 'Botón secundario: texto', 'text', 'Nuestras áreas', 'Déjalo vacío para no mostrarlo.'],
+            ['portada', 'portada.boton2_texto', 'Botón secundario: texto', 'text', 'Conocer nuestras áreas de práctica', 'Déjalo vacío para no mostrarlo.'],
             ['portada', 'portada.boton2_enlace', 'Botón secundario: enlace', 'url', '#areas', null],
             ['portada', 'portada.anios', 'Años de experiencia', 'text', $a['sitio_anios'], null],
             ['portada', 'portada.anios_texto', 'Texto de los años', 'text', $a['sitio_anios_texto'], null],
@@ -60,9 +56,10 @@ class ContentSeeder extends Seeder
             ['inicio', 'inicio.areas_etiqueta', 'Áreas: etiqueta', 'text', 'Especialidades', null],
             ['inicio', 'inicio.areas_titulo', 'Áreas: título', 'text', 'Áreas de práctica', null],
             ['inicio', 'inicio.areas_texto', 'Áreas: texto', 'textarea', $a['sitio_areas_intro'], 'Las áreas se crean y editan en «Áreas de práctica».'],
-            ['inicio', 'inicio.planes_etiqueta', 'Planes: etiqueta', 'text', 'Protección jurídica prepaga', null],
-            ['inicio', 'inicio.planes_titulo', 'Planes: título', 'text', 'Planes para usted, su familia y su profesión', null],
-            ['inicio', 'inicio.planes_texto', 'Planes: texto', 'textarea', 'Asesoramiento y defensa legal permanente con una cuota mensual fija.', null],
+            ['inicio', 'inicio.sectores_etiqueta', 'Sectores: etiqueta', 'text', 'Sectores económicos', null],
+            ['inicio', 'inicio.sectores_titulo', 'Sectores: título', 'text', 'Sectores que atendemos', null],
+            ['inicio', 'inicio.sectores_texto', 'Sectores: texto', 'textarea', '', 'Opcional.'],
+            ['inicio', 'inicio.sectores', 'Sectores: lista', 'textarea', $data['sectores'], 'Uno por línea: Nombre | texto | enlace (el enlace es opcional). Vacío: no se muestra la sección.'],
             ['inicio', 'inicio.nosotros_etiqueta', 'Nosotros: etiqueta', 'text', 'Nosotros', null],
             ['inicio', 'inicio.blog_etiqueta', 'Blog: etiqueta', 'text', 'Novedades', null],
             ['inicio', 'inicio.blog_titulo', 'Blog: título', 'text', 'Casos y noticias', null],
@@ -86,37 +83,6 @@ class ContentSeeder extends Seeder
             ['nosotros', 'nosotros.cta_boton', 'Llamado final: botón', 'text', 'Escríbanos', null],
             ['nosotros', 'nosotros.cta_enlace', 'Llamado final: enlace', 'url', '#contacto', null],
 
-            // ══════════ PÁGINA: SERVICIO JURÍDICO PREPAGO (/servicios-juridicos) ══════════
-            ['prepago', 'prepago.portada_imagen', 'Imagen de portada', 'image', '/img/portada/edificio-mariscal.jpg', 'Imagen ancha y horizontal.'],
-            ['prepago', 'prepago.portada_etiqueta', 'Etiqueta', 'text', 'Servicio jurídico prepago', null],
-            ['prepago', 'prepago.portada_titulo', 'Título', 'text', 'Protección jurídica prepaga', null],
-            ['prepago', 'prepago.portada_subtitulo', 'Subtítulo', 'textarea', $data['prepago']['resumen'], null],
-            ['prepago', 'prepago.intro', 'Presentación', 'textarea', 'Con nuestro **servicio jurídico de protección prepaga** usted y su familia cuentan con asesoramiento y defensa legal permanente, a cargo del equipo dirigido por el Abg. César Villanueva.', $md],
-            ['prepago', 'prepago.plan1_nombre', 'Plan 1: nombre', 'text', $esencial['nombre'], null],
-            ['prepago', 'prepago.plan1_precio', 'Plan 1: precio (Gs.)', 'text', $esencial['precio'], null],
-            ['prepago', 'prepago.plan1_periodo', 'Plan 1: período', 'text', $esencial['periodo'], null],
-            ['prepago', 'prepago.plan1_beneficios', 'Plan 1: beneficios principales', 'textarea', $esencial['resumen'], 'Uno por línea.'],
-            ['prepago', 'prepago.plan1_detalle', 'Plan 1: cobertura completa', 'textarea', $esencial['detalle'], $md],
-            ['prepago', 'prepago.plan2_nombre', 'Plan 2: nombre', 'text', $cabal['nombre'], null],
-            ['prepago', 'prepago.plan2_precio', 'Plan 2: precio (Gs.)', 'text', $cabal['precio'], null],
-            ['prepago', 'prepago.plan2_periodo', 'Plan 2: período', 'text', $cabal['periodo'], null],
-            ['prepago', 'prepago.plan2_etiqueta', 'Plan 2: cinta', 'text', 'Recomendado', 'Déjalo vacío para no destacarlo.'],
-            ['prepago', 'prepago.plan2_beneficios', 'Plan 2: beneficios principales', 'textarea', $cabal['resumen'], 'Uno por línea.'],
-            ['prepago', 'prepago.plan2_detalle', 'Plan 2: cobertura completa', 'textarea', $cabal['detalle'], $md],
-            ['prepago', 'prepago.condiciones', 'Condiciones', 'textarea', $condiciones, 'Una por línea.'],
-
-            // ══════════ PÁGINA: MÉDICOS Y ODONTÓLOGOS (/medicos-y-odontologos) ══════════
-            ['medicos', 'medicos.portada_imagen', 'Imagen de portada', 'image', '/img/portada/edificio-mariscal.jpg', 'Imagen ancha y horizontal.'],
-            ['medicos', 'medicos.portada_etiqueta', 'Etiqueta', 'text', 'Médicos y odontólogos', null],
-            ['medicos', 'medicos.portada_titulo', 'Título', 'text', 'Protegido jurídicamente en el ámbito profesional', null],
-            ['medicos', 'medicos.portada_subtitulo', 'Subtítulo', 'textarea', $medicos['resumen'], null],
-            ['medicos', 'medicos.banner', 'Imagen del texto', 'image', '/img/servicios/medicos-banner.png', 'Se muestra arriba del texto. Opcional.'],
-            ['medicos', 'medicos.texto', 'Texto', 'textarea', $medicos['contenido'], $md],
-            ['medicos', 'medicos.plan_nombre', 'Plan: nombre', 'text', $planMedicos['nombre'], null],
-            ['medicos', 'medicos.plan_precio', 'Plan: precio (Gs.)', 'text', $planMedicos['precio'], null],
-            ['medicos', 'medicos.plan_periodo', 'Plan: período', 'text', $planMedicos['periodo'], null],
-            ['medicos', 'medicos.plan_beneficios', 'Plan: beneficios', 'textarea', $planMedicos['resumen'], 'Uno por línea.'],
-
             // ══════════ PÁGINA: BLOG (/blog) ══════════
             ['blog', 'blog.portada_imagen', 'Imagen de portada', 'image', '/img/portada/edificio-mariscal.jpg', 'Imagen ancha y horizontal.'],
             ['blog', 'blog.portada_etiqueta', 'Etiqueta', 'text', 'Novedades', null],
@@ -138,14 +104,14 @@ class ContentSeeder extends Seeder
             ['residencia', 'residencia.portada_etiqueta', 'Etiqueta', 'text', 'Extranjeros e inversionistas', null],
             ['residencia', 'residencia.portada_titulo', 'Título', 'text', 'Residencia Legal y Fiscal en Paraguay', null],
             ['residencia', 'residencia.portada_subtitulo', 'Subtítulo', 'textarea', 'Asesoría jurídica, patrimonial y migratoria integral para extranjeros, familias e inversionistas.', null],
-            ['residencia', 'residencia.intro', 'Texto de presentación', 'textarea', 'Residencia temporal, cédula paraguaya, RUC y certificado fiscal. Acompañamiento legal profesional y transparente.', null],
+            ['residencia', 'residencia.intro', 'Texto de presentación', 'textarea', $data['inversiones_internacionales'], null],
             ['residencia', 'residencia.boton', 'Botón principal', 'text', 'Solicitar diagnóstico gratuito', 'Lleva al formulario de la página.'],
             ['residencia', 'residencia.servicios_titulo', 'Servicios: título', 'text', 'Servicios principales', null],
             ['residencia', 'residencia.servicios_texto', 'Servicios: texto', 'textarea', 'Te acompañamos paso a paso con asesoría integral en residencia, fiscalidad y gestión documental.', null],
             ['residencia', 'residencia.servicios', 'Servicios', 'textarea', "Residencia y Cédula | Tramitamos tu residencia temporal y cédula paraguaya con acompañamiento legal en cada etapa.\nAsesoría Fiscal y Societaria | Alta de RUC, planificación patrimonial y constitución de sociedades con estructura jurídica adecuada.\nGestión Internacional | Legalizaciones, apostillas, antecedentes, traducciones juradas e Interpol para tu expediente migratorio.\nIntegración Cultural y Educativa | Curso online de castellano, orientación legal y acompañamiento familiar para una integración completa.", 'Uno por línea: Título | descripción'],
             ['residencia', 'residencia.pasos_titulo', 'Pasos: título', 'text', 'Tu proceso en 5 pasos', null],
             ['residencia', 'residencia.pasos', 'Pasos', 'textarea', "Residencia temporal y cédula\nAlta fiscal (RUC) y orientación bancaria\nDocumentación y apostillas\nTrámites ante Migraciones e Interpol\nCertificado + Curso de integración", 'Uno por línea, en orden.'],
-            ['residencia', 'residencia.duracion', 'Duración estimada', 'text', 'Duración estimada: 3–4 meses.', null],
+            ['residencia', 'residencia.duracion', 'Duración estimada', 'text', 'Duración estimada: 3 a 4 meses, sujeta a los plazos de cada institución.', null],
             ['residencia', 'residencia.guia', 'Guía en PDF', 'file', null, 'Vacío: no se muestra el botón de descarga.'],
             ['residencia', 'residencia.guia_boton', 'Guía: texto del botón', 'text', 'Descargar guía en PDF', null],
             ['residencia', 'residencia.razones_titulo', '¿Por qué elegirnos?: título', 'text', '¿Por qué elegirnos?', null],
@@ -186,9 +152,6 @@ class ContentSeeder extends Seeder
             ['menu', 'menu.inicio', 'Inicio', 'text', 'Inicio', 'Vacío: no se muestra en el menú.'],
             ['menu', 'menu.nosotros', 'Nosotros', 'text', 'Nosotros', 'Vacío: no se muestra en el menú.'],
             ['menu', 'menu.areas', 'Áreas (desplegable)', 'text', 'Áreas', 'Las opciones salen de «Áreas de práctica». Vacío: no se muestra.'],
-            ['menu', 'menu.servicios', 'Servicios (desplegable)', 'text', 'Servicios', 'Vacío: no se muestra.'],
-            ['menu', 'menu.prepago', 'Servicios: prepago', 'text', 'Servicio jurídico prepago', 'Vacío: no se muestra.'],
-            ['menu', 'menu.medicos', 'Servicios: médicos', 'text', 'Médicos y odontólogos', 'Vacío: no se muestra.'],
             ['menu', 'menu.blog', 'Blog', 'text', 'Blog', 'Vacío: no se muestra en el menú.'],
             ['menu', 'menu.articulos', 'Artículos', 'text', 'Artículos', 'Vacío: no se muestra en el menú.'],
             ['menu', 'menu.residencia', 'Residencia legal y fiscal', 'text', 'Residencia Legal y Fiscal', 'Vacío: no se muestra en el menú.'],
@@ -211,17 +174,11 @@ class ContentSeeder extends Seeder
             ['nosotros', 'nosotros.vision_titulo', 'Visión: título', 'text', 'Visión', null],
             ['nosotros', 'nosotros.valores_titulo', 'Valores: título', 'text', 'Valores', null],
             ['nosotros', 'nosotros.equipo_etiqueta', 'Equipo: etiqueta', 'text', 'Equipo', null],
-
-            // ── Prepago ──
-            ['prepago', 'prepago.condiciones_titulo', 'Condiciones: título', 'text', 'Condiciones', null],
-            ['prepago', 'prepago.medicos_pregunta', 'Aviso para médicos: pregunta', 'text', '¿Es médico u odontólogo?', 'Vacío: no se muestra el aviso.'],
-            ['prepago', 'prepago.medicos_enlace', 'Aviso para médicos: enlace', 'text', 'Conozca el plan para profesionales de la salud', null],
-
             // ── Página de cada área ──
             ['areas', 'areas.especialidades', 'Título de las sub-áreas', 'text', 'Especialidades', null],
             ['areas', 'areas.cta_titulo', 'Recuadro lateral: título', 'text', '¿Necesita asesoramiento en :area?', ':area se reemplaza por el nombre del área.'],
             ['areas', 'areas.cta_texto', 'Recuadro lateral: texto', 'text', 'Cuéntenos su caso; le responderemos a la brevedad.', null],
-            ['areas', 'areas.cta_boton', 'Recuadro lateral: botón', 'text', 'Consultar ahora', null],
+            ['areas', 'areas.cta_boton', 'Botón «Solicitar reunión»', 'text', 'Solicitar reunión profesional', null],
             ['areas', 'areas.otras', 'Título «otras áreas»', 'text', 'Otras áreas', null],
 
             // ── Contacto ──
@@ -244,13 +201,10 @@ class ContentSeeder extends Seeder
             ['pie', 'pie.contacto_titulo', 'Columna de contacto: título', 'text', 'Contacto', null],
             ['pie', 'pie.suscripcion_ok', 'Suscripción: mensaje de gracias', 'text', '¡Gracias por suscribirse!', null],
             ['pie', 'pie.suscripcion_campo', 'Suscripción: texto del campo', 'text', 'Su email', null],
-            ['pie', 'pie.enlaces', 'Enlaces bajo la suscripción', 'textarea', "Servicio jurídico prepago | /servicios-juridicos\nMédicos y odontólogos | /medicos-y-odontologos\nBlog | /blog", 'Uno por línea: Texto | enlace'],
+            ['pie', 'pie.enlaces', 'Enlaces bajo la suscripción', 'textarea', "Áreas de práctica | /#areas\nArtículos | /articulos\nBlog | /blog", 'Uno por línea: Texto | enlace'],
 
             // ── Botones y textos comunes ──
             ['textos', 'textos.ver_mas', 'Tarjetas de áreas: «ver más»', 'text', 'Ver más', null],
-            ['textos', 'textos.plan_cobertura', 'Planes: ver cobertura', 'text', 'Ver cobertura completa', null],
-            ['textos', 'textos.plan_detalles', 'Planes: ver detalles', 'text', 'Ver detalles', null],
-            ['textos', 'textos.plan_boton', 'Planes: botón', 'text', 'Quiero este plan', null],
             ['textos', 'textos.leer_mas', 'Blog: «leer más»', 'text', 'Leer más', null],
             ['textos', 'textos.min_lectura', 'Blog: «min de lectura»', 'text', 'min de lectura', null],
             ['textos', 'textos.compartir', 'Compartir: título', 'text', 'Compartir', null],

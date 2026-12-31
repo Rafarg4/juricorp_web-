@@ -24,6 +24,7 @@ class AreaSeeder extends Seeder
             Area::firstOrCreate(['slug' => $a['slug']], [
                 'title' => $a['title'],
                 'parent_id' => $parentId,
+                'grupo' => $a['grupo'] ?? null,
                 'excerpt' => $a['excerpt'],
                 'body' => $a['body'],
                 'image' => $a['image'],

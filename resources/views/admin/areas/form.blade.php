@@ -82,6 +82,16 @@
                         <div class="help">Ej.: «Sociedades» va dentro de «Derecho Comercial» y aparece en su menú.</div>
                     </div>
                     <div class="field">
+                        <label for="grupo">Grupo</label>
+                        <input type="text" id="grupo" name="grupo" value="{{ old('grupo', $area->grupo) }}" maxlength="80" list="grupos" @class(['is-invalid' => $errors->has('grupo')])>
+                        <datalist id="grupos">
+                            @foreach (\App\Models\Area::query()->whereNotNull('grupo')->ordered()->pluck('grupo')->unique() as $grupo)
+                                <option value="{{ $grupo }}">
+                            @endforeach
+                        </datalist>
+                        <div class="help">Título bajo el que se agrupa en la portada y en el menú (ej.: «Prevención»). Solo para áreas principales.</div>
+                    </div>
+                    <div class="field">
                         <label for="sort">Orden</label>
                         <input type="number" id="sort" name="sort" value="{{ old('sort', $area->sort) }}" min="0" max="9999">
                         <div class="help">Menor número, aparece primero.</div>

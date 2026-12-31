@@ -27,11 +27,12 @@ class JuricorpPagesTest extends TestCase
 
     public function test_seeders_load_old_site_content(): void
     {
-        $this->assertSame(11, Area::count());
+        $this->assertSame(19, Area::count());
         $this->assertSame('derecho-penal', Area::where('slug', 'accidentes-de-transito')->first()->parent->slug);
-        $this->assertSame(3, Post::published()->count());
-        $this->assertSame('255.000', content('prepago.plan1_precio'));
-        $this->assertSame('495.000', content('prepago.plan2_precio'));
+        // Las publicaciones sobre casos particulares quedan como borrador (confidencialidad).
+        $this->assertSame(1, Post::published()->count());
+        $this->assertSame('Prevención', Area::where('slug', 'penal-preventivo-empresarial')->value('grupo'));
+        $this->assertNull(Area::where('slug', 'el-desalojo')->value('grupo'));
         $this->assertStringContainsString('César', content('nosotros.equipo'));
     }
 
@@ -45,27 +46,37 @@ class JuricorpPagesTest extends TestCase
 
         $this->assertSame('Editado', content('portada.titulo'));
         $this->assertSame('Civil editado', Area::where('slug', 'derecho-civil')->value('title'));
-        $this->assertSame(11, Area::count());
+        $this->assertSame(19, Area::count());
         $this->assertSame(3, Post::count());
     }
 
-    public function test_home_lists_areas_plans_and_posts(): void
+    public function test_home_lists_areas_and_posts_without_plans(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Derecho Civil')
+            ->assertSee('Litigios civiles y comerciales')
+            ->assertSee('Derecho administrativo y constitucional')
+            ->assertSee('Derecho financiero y reestructuración')
             ->assertSee(url('/sucesiones'), false)
-            ->assertSee('Plan Esencial')
-            ->assertSee('185.000')
-            ->assertSee('Conflicto por herencia');
+            ->assertDontSee('Plan Esencial')
+            ->assertDontSee('Plan Cabal')
+            ->assertDontSee('prepago')
+            ->assertDontSee('185.000')
+            ->assertSee('Retiro de vías del tren')
+            ->assertDontSee('Conflicto por herencia')
+            ->assertDontSee('Squef')
+            // Grupos de áreas y sectores.
+            ->assertSeeInOrder(['Penal y empresas', 'Inversión y patrimonio', 'Controversias', 'Prevención', 'Desarrollo'])
+            ->assertSee('Sistema Legal de Franquicias')
+            ->assertSee('Sectores que atendemos')
+            ->assertSee('Inversionistas internacionales')
+            ->assertSee('href="/residencia-legal-y-fiscal"', false);
     }
 
     public function test_static_pages_render(): void
     {
         $this->get(route('nosotros'))->assertOk()->assertSee('Nuestro equipo profesional')->assertSee('Villanueva');
-        $this->get(route('prepago'))->assertOk()->assertSee('Ver cobertura completa')->assertSee('Contrato mínimo de 12 meses');
-        $this->get(route('medicos'))->assertOk()->assertSee('/img/servicios/medicos-banner.png');
-        $this->get(route('sitemap'))->assertOk()->assertSee(url('/derecho-penal'));
+        $this->get(route('sitemap'))->assertOk()->assertSee(url('/derecho-penal'))->assertDontSee('servicios-juridicos')->assertDontSee('medicos-y-odontologos');
     }
 
     public function test_area_pages_keep_old_urls(): void
@@ -73,10 +84,50 @@ class JuricorpPagesTest extends TestCase
         $this->get('/derecho-penal')
             ->assertOk()
             ->assertSee('Especialidades')
-            ->assertSee(url('/accidentes-de-transito'), false);
+            ->assertSee(url('/accidentes-de-transito'), false)
+            ->assertSee('Responsabilidad penal profesional')
+            ->assertSee('Solicitar reunión profesional');
 
-        $this->get('/accidentes-de-transito')->assertOk()->assertSee('Derecho Penal');
+        $this->get('/accidentes-de-transito')->assertOk()->assertSee('Defensa penal y litigación compleja');
+        $this->get('/derecho-financiero-y-reestructuracion')->assertOk()->assertSee('Convocatoria de acreedores');
+        $this->get('/penal-preventivo-empresarial')->assertOk()->assertSee('no garantiza la ausencia de investigaciones');
         $this->get('/no-existe')->assertNotFound();
+    }
+
+    public function test_menu_groups_areas(): void
+    {
+        $this->get('/nosotros')
+            ->assertOk()
+            ->assertSee('dropdown-wide', false)
+            ->assertSee('<span class="dropdown-group-title">Prevención</span>', false)
+            ->assertSee(url('/carpeta-legal-integral'), false)
+            ->assertDontSee('class="dropdown-sub"', false);
+    }
+
+    public function test_sectors_ignore_unsafe_links(): void
+    {
+        Content::where('key', 'inicio.sectores')->update(['value' => "Uno | texto | javascript:alert(1)\nDos | texto | //otro.test\nTres | texto | /sucesiones\nCuatro | sin enlace"]);
+        Cache::forget(Content::CACHE_KEY);
+
+        $this->assertSame([null, null, '/sucesiones', null], array_column(content_sectores('inicio.sectores'), 'url'));
+        $this->get('/')->assertOk()->assertDontSee('javascript:alert', false)->assertDontSee('//otro.test', false)->assertSee('Cuatro');
+    }
+
+    public function test_panel_saves_group_only_for_main_areas(): void
+    {
+        $user = User::factory()->create();
+        $sociedades = Area::where('slug', 'sociedades')->first();
+
+        $this->actingAs($user)->put(route('admin.areas.update', $sociedades), [
+            'title' => 'Sociedades', 'slug' => 'sociedades', 'grupo' => 'Prevención', 'parent_id' => $sociedades->parent_id, 'active' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertNull($sociedades->fresh()->grupo);
+
+        $penal = Area::where('slug', 'derecho-penal')->first();
+        $this->actingAs($user)->put(route('admin.areas.update', $penal), [
+            'title' => $penal->title, 'slug' => 'derecho-penal', 'grupo' => '  Litigios  ', 'active' => 1, 'featured' => 1,
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Litigios', $penal->fresh()->grupo);
     }
 
     public function test_legacy_urls_redirect(): void
@@ -84,7 +135,10 @@ class JuricorpPagesTest extends TestCase
         $this->get('/suceciones')->assertRedirect('/sucesiones')->assertStatus(301);
         $this->get('/team')->assertRedirect('/nosotros');
         $this->get('/contacto')->assertRedirect('/#contacto');
-        $this->get('/servicio-juridico-prepago')->assertRedirect('/servicios-juridicos');
+        $this->get('/servicio-juridico-prepago')->assertRedirect('/')->assertStatus(301);
+        $this->get('/servicios-juridicos')->assertRedirect('/')->assertStatus(301);
+        $this->get('/medicos-y-odontologos')->assertRedirect('/negligencias-medicas')->assertStatus(301);
+        $this->get('/negligencias-medicas')->assertOk();
         $this->get('/titulo-de-prueba')->assertRedirect('/blog/conflicto-por-herencia');
     }
 
@@ -154,7 +208,8 @@ class JuricorpPagesTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('admin.contents.index'))
             ->assertOk()
-            ->assertSee('Médicos y odontólogos')
-            ->assertSee('Servicio jurídico prepago');
+            ->assertSee('Botones y textos comunes')
+            ->assertDontSee('Médicos y odontólogos')
+            ->assertDontSee('Servicio jurídico prepago');
     }
 }

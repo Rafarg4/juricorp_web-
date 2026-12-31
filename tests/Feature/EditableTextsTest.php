@@ -81,7 +81,7 @@ class EditableTextsTest extends TestCase
     {
         $this->cambiar('areas.cta_titulo', '¿Tiene un caso de :area?');
 
-        $this->get('/derecho-penal')->assertOk()->assertSee('¿Tiene un caso de derecho penal?');
+        $this->get('/derecho-penal')->assertOk()->assertSee('¿Tiene un caso de defensa penal y litigación compleja?');
     }
 
     public function test_sin_los_campos_nuevos_en_la_base_el_sitio_muestra_los_textos_originales(): void
@@ -96,7 +96,8 @@ class EditableTextsTest extends TestCase
             ->assertSee('Área de clientes')
             ->assertSee('Confidencialidad')
             ->assertSee('Teléfonos y correo')
-            ->assertSee('href="/servicios-juridicos"', false);
+            ->assertSee('href="/articulos"', false)
+            ->assertDontSee('servicios-juridicos');
     }
 
     public function test_todas_las_paginas_cargan_en_modo_edicion(): void
@@ -104,7 +105,7 @@ class EditableTextsTest extends TestCase
         $user = User::factory()->create();
         $post = Post::published()->first();
 
-        foreach (['/', '/nosotros', '/servicios-juridicos', '/medicos-y-odontologos', '/derecho-penal', '/blog', '/blog/'.$post->slug, '/articulos', '/residencia-legal-y-fiscal'] as $url) {
+        foreach (['/', '/nosotros', '/derecho-penal', '/blog', '/blog/'.$post->slug, '/articulos', '/residencia-legal-y-fiscal'] as $url) {
             $this->actingAs($user)->get($url.'?editar=1')->assertOk()->assertSee('data-edit="menu.inicio"', false);
         }
 

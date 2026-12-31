@@ -25,8 +25,6 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('nosotros', [HomeController::class, 'nosotros'])->name('nosotros');
-Route::get('servicios-juridicos', [HomeController::class, 'prepago'])->name('prepago');
-Route::get('medicos-y-odontologos', [HomeController::class, 'medicos'])->name('medicos');
 Route::get('blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('blog/{post}', [BlogController::class, 'show'])->name('blog.show');
 // Artículos jurídicos: se leen de la API del sistema JuriCorp.
@@ -44,7 +42,10 @@ Route::get('sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 Route::permanentRedirect('team', '/nosotros');
 // Solo GET: el formulario envía POST a /contacto.
 Route::get('contacto', fn () => redirect('/#contacto', 301));
-Route::permanentRedirect('servicio-juridico-prepago', '/servicios-juridicos');
+// Los planes prepago ya no se ofrecen: sus direcciones viejas llevan a la portada y a responsabilidad médica.
+Route::permanentRedirect('servicios-juridicos', '/');
+Route::permanentRedirect('servicio-juridico-prepago', '/');
+Route::permanentRedirect('medicos-y-odontologos', '/negligencias-medicas');
 Route::permanentRedirect('suceciones', '/sucesiones');
 Route::permanentRedirect('residencial_legal_fisica', '/residencia-legal-y-fiscal');
 Route::permanentRedirect('lista_articulos', '/articulos');

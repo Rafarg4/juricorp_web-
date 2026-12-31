@@ -15,7 +15,6 @@
     $phones = preg_split('/\s*[–—,\-\/]\s*(?=\d)/u', (string) content('contacto.telefonos'), -1, PREG_SPLIT_NO_EMPTY);
     $navAreas ??= collect();
     $inAreas = request()->routeIs('areas.show');
-    $inServices = request()->routeIs('prepago', 'medicos');
 @endphp
 <html lang="es" @class(['no-js', 'editing' => $editing])>
 <head>
@@ -58,8 +57,6 @@
             <nav class="ie-pages" aria-label="Página a editar">
                 <a href="{{ route('home', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('home')])>Inicio</a>
                 <a href="{{ route('nosotros', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('nosotros')])>Nosotros</a>
-                <a href="{{ route('prepago', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('prepago')])>Prepago</a>
-                <a href="{{ route('medicos', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('medicos')])>Médicos</a>
                 <a href="{{ route('blog.index', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('blog.*')])>Blog</a>
                 <a href="{{ route('articulos.index', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('articulos.*')])>Artículos</a>
                 <a href="{{ route('residencia', ['editar' => 1]) }}" @class(['ie-exit', 'active' => request()->routeIs('residencia')])>Residencia</a>
@@ -109,24 +106,22 @@
                 @if ($navAreas->isNotEmpty() && mostrar('menu.areas'))
                     <li class="has-dropdown">
                         <a href="{{ route('home') }}#areas" @class(['active' => $inAreas])>{{ texto('menu.areas', 'Áreas') }} <x-admin.icon name="chevron-down" :size="14" /></a>
-                        <ul class="dropdown">
-                            @foreach ($navAreas as $area)
-                                <li>
-                                    <a href="{{ $area->url() }}">{{ $area->title }}</a>
-                                    @foreach ($area->children as $child)
-                                        <a href="{{ $child->url() }}" class="dropdown-sub">{{ $child->title }}</a>
+                        @php $navGrupos = \App\Models\Area::agrupar($navAreas); @endphp
+                        <ul @class(['dropdown', 'dropdown-wide' => $navGrupos->count() > 1])>
+                            @foreach ($navGrupos as $grupo => $lista)
+                                <li class="dropdown-group">
+                                    @if ($grupo !== '')<span class="dropdown-group-title">{{ $grupo }}</span>@endif
+                                    @foreach ($lista as $area)
+                                        <a href="{{ $area->url() }}">{{ $area->title }}</a>
+                                        {{-- Con grupos el menú ya es ancho: las subáreas se ven en la página de cada área. --}}
+                                        @if ($navGrupos->count() <= 1)
+                                            @foreach ($area->children as $child)
+                                                <a href="{{ $child->url() }}" class="dropdown-sub">{{ $child->title }}</a>
+                                            @endforeach
+                                        @endif
                                     @endforeach
                                 </li>
                             @endforeach
-                        </ul>
-                    </li>
-                @endif
-                @if (mostrar('menu.servicios') && (mostrar('menu.prepago') || mostrar('menu.medicos')))
-                    <li class="has-dropdown">
-                        <a href="{{ route('prepago') }}" @class(['active' => $inServices])>{{ texto('menu.servicios', 'Servicios') }} <x-admin.icon name="chevron-down" :size="14" /></a>
-                        <ul class="dropdown">
-                            @if (mostrar('menu.prepago'))<li><a href="{{ route('prepago') }}">{{ texto('menu.prepago', 'Servicio jurídico prepago') }}</a></li>@endif
-                            @if (mostrar('menu.medicos'))<li><a href="{{ route('medicos') }}">{{ texto('menu.medicos', 'Médicos y odontólogos') }}</a></li>@endif
                         </ul>
                     </li>
                 @endif
@@ -221,7 +216,7 @@
                 @error('email', 'subscribe')<p class="form-error">{{ $message }}</p>@enderror
             @endif
             <ul class="footer-links footer-links-small">
-                @foreach (content_links('pie.enlaces', "Servicio jurídico prepago | /servicios-juridicos\nMédicos y odontólogos | /medicos-y-odontologos\nBlog | /blog") as $enlace)
+                @foreach (content_links('pie.enlaces', "Áreas de práctica | /#areas\nArtículos | /articulos\nBlog | /blog") as $enlace)
                     <li><a href="{{ $enlace['url'] }}" @if ($enlace['externo']) target="_blank" rel="noopener" @endif>{{ $enlace['texto'] }}</a></li>
                 @endforeach
             </ul>

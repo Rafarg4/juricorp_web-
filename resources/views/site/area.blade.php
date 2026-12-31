@@ -43,6 +43,7 @@
                     </div>
                 @endif
                 <article class="prose">{{ $area->bodyHtml() }}</article>
+                <p class="area-cta"><a href="#contacto" class="btn btn-primary btn-lg">{{ texto('areas.cta_boton', 'Solicitar reunión profesional') }} <x-admin.icon name="arrow-right" :size="18" /></a></p>
 
                 @if ($area->children->isNotEmpty())
                     <h2 class="subsection-title">{{ texto('areas.especialidades', 'Especialidades') }}</h2>
@@ -59,7 +60,7 @@
                     <span class="mvv-icon"><x-admin.icon name="scale" :size="24" /></span>
                     <h3>{{ texto('areas.cta_titulo', '¿Necesita asesoramiento en :area?', [':area' => mb_strtolower($area->title)]) }}</h3>
                     <p>{{ texto('areas.cta_texto', 'Cuéntenos su caso; le responderemos a la brevedad.') }}</p>
-                    <a href="#contacto" class="btn btn-primary btn-block">{{ texto('areas.cta_boton', 'Consultar ahora') }}</a>
+                    <a href="#contacto" class="btn btn-primary btn-block">{{ texto('areas.cta_boton', 'Solicitar reunión profesional') }}</a>
                     @foreach (preg_split('/\s*[–—,\-\/]\s*(?=\d)/u', (string) content('contacto.telefonos'), -1, PREG_SPLIT_NO_EMPTY) as $phone)
                         <a href="tel:{{ tel_href($phone) }}" class="aside-phone"><x-admin.icon name="phone" :size="16" /> {{ trim($phone) }}</a>
                     @endforeach
